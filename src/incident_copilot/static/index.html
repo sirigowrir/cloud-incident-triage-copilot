@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cloud Incident &amp; Log Triage Copilot</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">IC</div>
+        <div>
+          <h1>Cloud Incident &amp; Log Triage Copilot</h1>
+          <p class="subtitle">Multi-format log normalization, burst clustering &amp; root-cause triage</p>
+        </div>
+      </div>
+      <div class="status-group">
+        <span id="engine-status" class="pill pill-muted">Checking engine...</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Input Workspace -->
+    <section class="panel input-panel">
+      <div class="panel-header">
+        <div>
+          <h2>1. Load Incident Logs or Alerts</h2>
+          <p class="hint">Pick a built-in cloud incident scenario, upload a log file, or paste JSONL, syslog, plaintext, or Alertmanager JSON.</p>
+        </div>
+        <div class="controls-inline">
+          <label class="toggle-label" title="Use the deterministic offline heuristic engine without external API calls">
+            <input type="checkbox" id="demo-mode-toggle" />
+            <span>Force Offline Demo Engine</span>
+          </label>
+        </div>
+      </div>
+
+      <div id="samples-grid" class="samples-grid" aria-label="Built-in sample incidents"></div>
+
+      <div class="editor-toolbar">
+        <div class="source-meta">
+          <span class="label-sm">Source:</span>
+          <code id="source-name-label">pasted-logs</code>
+          <span id="line-counter" class="muted">0 lines</span>
+        </div>
+        <div class="toolbar-actions">
+          <label class="btn btn-secondary file-btn">
+            Upload File
+            <input type="file" id="file-input" accept=".log,.txt,.json,.jsonl,.ndjson" hidden />
+          </label>
+          <button id="clear-btn" class="btn btn-ghost" type="button">Clear</button>
+          <button id="analyze-btn" class="btn btn-primary" type="button">Run Triage</button>
+        </div>
+      </div>
+
+      <textarea
+        id="log-input"
+        class="log-textarea"
+        spellcheck="false"
+        placeholder="Paste structured JSON logs, syslog / plain-text service logs, or Alertmanager JSON alerts here..."
+      ></textarea>
+
+      <div id="error-banner" class="error-banner hidden" role="alert"></div>
+    </section>
+
+    <!-- Loading indicator -->
+    <section id="loading-state" class="panel loading-panel hidden">
+      <div class="spinner" aria-hidden="true"></div>
+      <p>Normalizing events, clustering anomalies, and generating incident triage report...</p>
+    </section>
+
+    <!-- Results Dashboard -->
+    <section id="report-section" class="report-section hidden" aria-live="polite">
+      <!-- Incident Banner -->
+      <div class="panel report-header-card">
+        <div class="report-title-row">
+          <div class="title-with-badge">
+            <span id="severity-badge" class="sev-badge sev-p1">P1</span>
+            <div>
+              <h2 id="incident-title">Incident Title</h2>
+              <p id="severity-rationale" class="hint"></p>
+            </div>
+          </div>
+          <div class="export-actions">
+            <button id="copy-md-btn" class="btn btn-secondary" type="button">Copy Markdown</button>
+            <button id="download-md-btn" class="btn btn-secondary" type="button">Export .md</button>
+            <button id="download-json-btn" class="btn btn-ghost" type="button">Export .json</button>
+          </div>
+        </div>
+
+        <div class="metrics-strip">
+          <div class="metric">
+            <span class="metric-label">Events Analyzed</span>
+            <span id="metric-total" class="metric-value">0</span>
+          </div>
+          <div class="metric">
+            <span class="metric-label">Critical / Errors</span>
+            <span id="metric-errors" class="metric-value text-danger">0</span>
+          </div>
+          <div class="metric">
+            <span class="metric-label">Warnings</span>
+            <span id="metric-warnings" class="metric-value text-warn">0</span>
+          </div>
+          <div class="metric">
+            <span class="metric-label">Anomalous Bursts</span>
+            <span id="metric-bursts" class="metric-value">0</span>
+          </div>
+          <div class="metric">
+            <span class="metric-label">Confidence</span>
+            <span id="metric-confidence" class="metric-value">0%</span>
+          </div>
+          <div class="metric">
+            <span class="metric-label">Engine</span>
+            <span id="metric-engine" class="metric-value metric-value-sm">—</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Primary Grid: Root Cause + Services & Timeline -->
+      <div class="grid-two">
+        <div class="panel">
+          <h3>Probable Root Cause</h3>
+          <p id="root-cause-text" class="body-text"></p>
+
+          <h4 class="subhead">Impact Summary</h4>
+          <p id="impact-text" class="body-text muted-text"></p>
+
+          <h4 class="subhead">Contributing Factors</h4>
+          <ul id="factors-list" class="bullet-list"></ul>
+        </div>
+
+        <div class="panel">
+          <h3>Affected Services</h3>
+          <div id="services-list" class="pill-wrap"></div>
+
+          <h4 class="subhead">Event Activity Timeline</h4>
+          <div id="timeline-chart" class="timeline-chart" aria-label="Event activity over time"></div>
+          <div class="timeline-legend">
+            <span><i class="dot dot-err"></i> Critical / Error</span>
+            <span><i class="dot dot-warn"></i> Warning</span>
+            <span><i class="dot dot-info"></i> Info</span>
+          </div>
+
+          <h4 class="subhead">Stakeholder Update</h4>
+          <div class="stakeholder-box">
+            <p id="stakeholder-text"></p>
+            <button id="copy-stakeholder-btn" class="btn btn-ghost btn-sm" type="button">Copy Update</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Runbook Checklist -->
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h3>Prioritized Remediation &amp; Runbook Checklist</h3>
+            <p class="hint">Interactive response checklist grouped by urgency.</p>
+          </div>
+          <span id="checklist-progress" class="pill pill-muted">0 / 0 completed</span>
+        </div>
+        <div id="runbook-list" class="runbook-list"></div>
+      </div>
+
+      <!-- Key Evidence -->
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h3>Key Evidence Timeline</h3>
+            <p class="hint">Highest-signal log entries and alerts backing the root-cause assessment.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Time (UTC)</th>
+                <th>Service</th>
+                <th>Level</th>
+                <th>Message</th>
+                <th>Trace / Signal</th>
+              </tr>
+            </thead>
+            <tbody id="evidence-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Clustered Anomalies -->
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h3>Correlated Event Clusters</h3>
+            <p class="hint">Normalized log signatures grouped with burst &amp; peak rate detection.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Severity</th>
+                <th>Count</th>
+                <th>Peak/min</th>
+                <th>Services</th>
+                <th>Normalized Signature</th>
+              </tr>
+            </thead>
+            <tbody id="clusters-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>Cloud Incident &amp; Log Triage Copilot</span>
+    <span>•</span>
+    <span>CLI &amp; FastAPI Web Dashboard</span>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
