@@ -1,0 +1,117 @@
+{
+  "version": "4",
+  "groupKey": "{}:{cluster=\"prod-cluster-01\", namespace=\"data-platform\"}",
+  "status": "firing",
+  "receiver": "sre-pager",
+  "alerts": [
+    {
+      "status": "firing",
+      "labels": {
+        "alertname": "NodeDiskPressure",
+        "severity": "warning",
+        "cluster": "prod-cluster-01",
+        "node": "worker-node-04",
+        "instance": "10.0.42.14:9100",
+        "service": "kubelet"
+      },
+      "annotations": {
+        "summary": "Compute node worker-node-04 is experiencing DiskPressure",
+        "description": "Node worker-node-04 (us-west-2a) available ephemeral storage fell below 8%; kubelet started evicting stateful pods."
+      },
+      "startsAt": "2026-12-21T16:05:10Z",
+      "endsAt": "0001-01-01T00:00:00Z",
+      "fingerprint": "fp-node-disk-04a1"
+    },
+    {
+      "status": "firing",
+      "labels": {
+        "alertname": "KubePersistentVolumeAttachFailed",
+        "severity": "critical",
+        "cluster": "prod-cluster-01",
+        "namespace": "data-platform",
+        "service": "search-indexer",
+        "pod": "search-indexer-2",
+        "node": "worker-node-07"
+      },
+      "annotations": {
+        "summary": "FailedAttachVolume Multi-Attach error for volume pvc-8f31c09e",
+        "description": "Volume pvc-8f31c09e is already exclusively attached to worker-node-04 and cannot be attached to worker-node-07 via CSI driver."
+      },
+      "startsAt": "2026-12-21T16:05:42Z",
+      "endsAt": "0001-01-01T00:00:00Z",
+      "fingerprint": "fp-pvc-attach-01"
+    },
+    {
+      "status": "firing",
+      "labels": {
+        "alertname": "KubePersistentVolumeAttachFailed",
+        "severity": "critical",
+        "cluster": "prod-cluster-01",
+        "namespace": "data-platform",
+        "service": "analytics-pipeline",
+        "pod": "analytics-pipeline-0",
+        "node": "worker-node-08"
+      },
+      "annotations": {
+        "summary": "FailedAttachVolume timeout for volume pvc-4b92e11a",
+        "description": "AttachVolume.Attach failed for volume pvc-4b92e11a on worker-node-08: VolumeAttachment still bound to terminating pod on worker-node-04."
+      },
+      "startsAt": "2026-12-21T16:06:05Z",
+      "endsAt": "0001-01-01T00:00:00Z",
+      "fingerprint": "fp-pvc-attach-02"
+    },
+    {
+      "status": "firing",
+      "labels": {
+        "alertname": "KubePodNotReady",
+        "severity": "critical",
+        "cluster": "prod-cluster-01",
+        "namespace": "data-platform",
+        "service": "search-indexer",
+        "pod": "search-indexer-2"
+      },
+      "annotations": {
+        "summary": "Pod search-indexer-2 has been in ContainerCreating/Unready state for > 5m",
+        "description": "MountVolume.SetUp failed because CSI VolumeAttachment did not complete within deadline."
+      },
+      "startsAt": "2026-12-21T16:07:15Z",
+      "endsAt": "0001-01-01T00:00:00Z",
+      "fingerprint": "fp-pod-ready-03"
+    },
+    {
+      "status": "firing",
+      "labels": {
+        "alertname": "KubePodFailedScheduling",
+        "severity": "error",
+        "cluster": "prod-cluster-01",
+        "namespace": "data-platform",
+        "service": "analytics-pipeline",
+        "pod": "analytics-pipeline-1"
+      },
+      "annotations": {
+        "summary": "FailedScheduling: 0/12 nodes are available for analytics-pipeline-1",
+        "description": "0/12 nodes available: 1 node(s) had taint node.kubernetes.io/disk-pressure, 8 node(s) had volume node affinity conflict (us-west-2a), 3 insufficient cpu."
+      },
+      "startsAt": "2026-12-21T16:07:32Z",
+      "endsAt": "0001-01-01T00:00:00Z",
+      "fingerprint": "fp-sched-04"
+    },
+    {
+      "status": "firing",
+      "labels": {
+        "alertname": "KubeStatefulSetReplicasMismatch",
+        "severity": "critical",
+        "cluster": "prod-cluster-01",
+        "namespace": "data-platform",
+        "service": "search-indexer"
+      },
+      "annotations": {
+        "summary": "StatefulSet search-indexer has only 2/3 ready replicas",
+        "description": "Quorum degraded in data-platform namespace due to PersistentVolume attach failure and unschedulable pods."
+      },
+      "startsAt": "2026-12-21T16:08:00Z",
+      "endsAt": "0001-01-01T00:00:00Z",
+      "fingerprint": "fp-sts-mismatch-05"
+    }
+  ]
+}

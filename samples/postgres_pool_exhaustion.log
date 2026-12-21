@@ -1,0 +1,18 @@
+Dec 21 09:40:02 db-primary-01 postgresql[4102]: INFO checkpoint complete: wrote 412 buffers (2.5%); 0 WAL file(s) added
+Dec 21 09:41:10 app-node-01 order-api[8821]: INFO trace_id=req-77201 POST /v2/orders completed in 64ms
+Dec 21 09:41:35 db-primary-01 postgresql[4102]: WARNING duration: 28412.410 ms statement: SELECT o.*, SUM(i.amount) FROM orders o JOIN order_items i ON o.id = i.order_id GROUP BY o.id FOR UPDATE
+Dec 21 09:41:48 app-node-01 order-api[8821]: WARNING trace_id=req-77219 connection pool utilization at 85% (25/30 checked out)
+Dec 21 09:41:55 app-node-02 inventory-worker[5190]: WARNING trace_id=job-90412 waiting for ShareLock on relation orders; elapsed=14200ms
+Dec 21 09:42:02 db-primary-01 postgresql[4102]: ERROR remaining connection slots are reserved for non-replication superuser connections
+Dec 21 09:42:04 app-node-01 order-api[8821]: ERROR trace_id=req-77230 sqlalchemy.exc.TimeoutError: QueuePool limit of size 20 overflow 10 reached, connection timed out, timeout 30.00
+Dec 21 09:42:07 app-node-02 order-api[8829]: ERROR trace_id=req-77234 sqlalchemy.exc.TimeoutError: QueuePool limit of size 20 overflow 10 reached, connection timed out, timeout 30.00
+Dec 21 09:42:09 db-primary-01 postgresql[4102]: ERROR FATAL: sorry, too many clients already (max_connections=200)
+Dec 21 09:42:11 app-node-02 inventory-worker[5190]: ERROR trace_id=job-90418 psycopg2.OperationalError: FATAL: remaining connection slots are reserved for non-replication superuser connections
+Dec 21 09:42:14 app-node-01 order-api[8821]: ERROR trace_id=req-77241 sqlalchemy.exc.TimeoutError: QueuePool limit of size 20 overflow 10 reached, connection timed out, timeout 30.00
+Dec 21 09:42:18 db-primary-01 postgresql[4102]: ERROR canceling statement due to lock timeout on relation orders (blocked by pid 4892)
+Dec 21 09:42:21 app-node-01 order-api[8821]: ERROR trace_id=req-77249 sqlalchemy.exc.TimeoutError: QueuePool limit of size 20 overflow 10 reached, connection timed out, timeout 30.00
+Dec 21 09:42:24 app-node-02 inventory-worker[5190]: ERROR trace_id=job-90425 psycopg2.OperationalError: FATAL: remaining connection slots are reserved for non-replication superuser connections
+Dec 21 09:42:29 db-primary-01 pgbouncer[2210]: CRITICAL pool_mode=transaction client_login_timeout reached; 148 clients waiting for free server connection on db=prod_orders
+Dec 21 09:42:33 app-node-01 order-api[8821]: CRITICAL trace_id=req-77255 Healthcheck /readyz failed: database connection pool exhausted
+Dec 21 09:42:40 db-primary-01 postgresql[4102]: ERROR FATAL: sorry, too many clients already (max_connections=200)
+Dec 21 09:42:46 app-node-02 order-api[8829]: ERROR trace_id=req-77261 sqlalchemy.exc.TimeoutError: QueuePool limit of size 20 overflow 10 reached, connection timed out, timeout 30.00
